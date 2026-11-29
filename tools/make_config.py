@@ -161,6 +161,7 @@ cfg = {
         {"name": "posters", "label": "Carteles", "media_folder": "assets/img/posters", "public_folder": "/assets/img/posters", "icon": "image"},
         {"name": "presskit", "label": "Press kits (PDF)", "media_folder": "assets/presskit", "public_folder": "/assets/presskit", "icon": "picture_as_pdf"},
         {"name": "rider", "label": "Riders (PDF)", "media_folder": "assets/rider", "public_folder": "/assets/rider", "icon": "picture_as_pdf"},
+        {"name": "workshop", "label": "Dossier taller drag (PDF)", "media_folder": "assets/workshop", "public_folder": "/assets/workshop", "icon": "picture_as_pdf"},
     ],
     "singletons": [
         {"name": "gigs", "label": "Fechas y carteles", "icon": "event", "file": "content/gigs.json", "fields": [gig_list]},
@@ -186,8 +187,8 @@ cfg = {
          "fields": [guess("credits", [credits], L)]},
         {"name": "contact", "label": "Contacto y redes", "icon": "contact_mail", "file": "content/contact.json",
          "fields": [guess(k, [contact[k]], L) for k in contact]},
-        {"name": "downloads", "label": "PDFs: press kit y rider", "icon": "picture_as_pdf", "file": "content/downloads.json", "fields": [
-            {"name": kind, "label": {"presskit": "Press kit", "rider": "Rider técnico"}[kind], "widget": "object", "collapsed": kind != "presskit",
+        {"name": "downloads", "label": "PDFs: press kit, rider y taller", "icon": "picture_as_pdf", "file": "content/downloads.json", "fields": [
+            {"name": kind, "label": {"presskit": "Press kit", "rider": "Rider técnico", "workshop": "Dossier del taller drag"}[kind], "widget": "object", "collapsed": kind != "presskit",
              "hint": f"El PDF que da el botón en cada idioma. Nombre: Las-Marikarmen-{kind}-2027-01-es.pdf",
              "fields": [{"name": l, "label": l.upper(), "widget": "file", "media_folder": f"/assets/{kind}", "public_folder": f"/assets/{kind}",
                          "required": l == "es"} for l in LOCALES]} for kind in downloads]},

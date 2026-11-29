@@ -1,3 +1,4 @@
+{% from "_macros.html" import pdf_langs %}
 <div id="talleres" class="sec-anchor">
 <section class="band band--pink sec-top">
   <div class="wrap workshop">
@@ -19,6 +20,7 @@
       <div class="cta">
         <p>{{ t('workshop_cta') }}</p>
         <a class="btn btn--ink" href="mailto:{{ site.contact.email }}?subject={{ (t('workshop_mail_subject')|striptags)|urlencode }}">{{ t('web_write_us') }}</a>
+        {% if workshop %}<div class="pdfrow"><a class="btn btn--ink" href="{{ workshop }}" download>{{ t('web_workshop_pdf') }}</a>{{ pdf_langs(pdfs.workshop, lang, lang_names, t('lang_label')) }}</div>{% endif %}
       </div>
     </div>
   </div>

@@ -65,6 +65,11 @@ asset_collections:
   media_folder: assets/rider
   public_folder: /assets/rider
   icon: picture_as_pdf
+- name: workshop
+  label: Dossier taller drag (PDF)
+  media_folder: assets/workshop
+  public_folder: /assets/workshop
+  icon: picture_as_pdf
 singletons:
 - name: gigs
   label: Fechas y carteles
@@ -546,7 +551,7 @@ singletons:
     widget: string
     required: true
 - name: downloads
-  label: 'PDFs: press kit y rider'
+  label: 'PDFs: press kit, rider y taller'
   icon: picture_as_pdf
   file: content/downloads.json
   fields:
@@ -681,6 +686,72 @@ singletons:
       widget: file
       media_folder: /assets/rider
       public_folder: /assets/rider
+      required: false
+  - name: workshop
+    label: Dossier del taller drag
+    widget: object
+    collapsed: true
+    hint: 'El PDF que da el botón en cada idioma. Nombre: Las-Marikarmen-workshop-2027-01-es.pdf'
+    fields:
+    - name: es
+      label: ES
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: true
+    - name: en
+      label: EN
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: ca
+      label: CA
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: gl
+      label: GL
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: eu
+      label: EU
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: pt
+      label: PT
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: fr
+      label: FR
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: it
+      label: IT
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: de
+      label: DE
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
+      required: false
+    - name: ja
+      label: JA
+      widget: file
+      media_folder: /assets/workshop
+      public_folder: /assets/workshop
       required: false
 - name: theme
   label: Colores
@@ -1606,6 +1677,10 @@ collections:
         i18n: true
       - name: workshop_mail_subject
         label: Workshop mail subject
+        widget: string
+        i18n: true
+      - name: web_workshop_pdf
+        label: Web workshop pdf
         widget: string
         i18n: true
       - name: meneo_kicker

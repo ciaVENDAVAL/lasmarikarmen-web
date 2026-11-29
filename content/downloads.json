@@ -22,5 +22,17 @@
     "it": "/assets/rider/Las-Marikarmen-rider-2026-it.pdf",
     "de": "/assets/rider/Las-Marikarmen-rider-2026-de.pdf",
     "ja": "/assets/rider/Las-Marikarmen-rider-2026-ja.pdf"
+  },
+  "workshop": {
+    "es": "/assets/workshop/Las-Marikarmen-workshop-2026-es.pdf",
+    "en": "/assets/workshop/Las-Marikarmen-workshop-2026-en.pdf",
+    "ca": "/assets/workshop/Las-Marikarmen-workshop-2026-ca.pdf",
+    "gl": "/assets/workshop/Las-Marikarmen-workshop-2026-gl.pdf",
+    "eu": "/assets/workshop/Las-Marikarmen-workshop-2026-eu.pdf",
+    "pt": "/assets/workshop/Las-Marikarmen-workshop-2026-pt.pdf",
+    "fr": "/assets/workshop/Las-Marikarmen-workshop-2026-fr.pdf",
+    "it": "/assets/workshop/Las-Marikarmen-workshop-2026-it.pdf",
+    "de": "/assets/workshop/Las-Marikarmen-workshop-2026-de.pdf",
+    "ja": "/assets/workshop/Las-Marikarmen-workshop-2026-ja.pdf"
   }
 }
