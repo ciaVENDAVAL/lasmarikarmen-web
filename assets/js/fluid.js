@@ -3,15 +3,16 @@
    Flick while holding: it's thrown across the screen and dissolves.
    Keep holding 3 more seconds: the screen turns into a full-screen fluid game;
    stop playing for 2 seconds (or press Esc) and it dissolves back into the page.
-   Off when motion is reduced (system setting or the ⏸️ button in the accessibility panel) and in #edit mode.
+   Off with the ⏸️ button in the accessibility panel and in #edit mode (not with the system's reduced-motion setting: it only starts on purpose).
    Fluid solver after Pavel Dobryakov's WebGL Fluid Simulation (MIT, github.com/PavelDoGreat/WebGL-Fluid-Simulation). */
 (function () {
   'use strict';
   var html = document.documentElement, body = document.body;
   if (!body || body.classList.contains('page-blob')) return;
+  // Only someone who holds a finger or the mouse down on purpose starts it, so the system's "less motion" setting
+  // (on by default on many Windows computers) doesn't block it; the site's own ⏸️ button does.
   function off() {
-    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return rm || html.classList.contains('a11y-motion') || html.classList.contains('is-editing');
+    return html.classList.contains('a11y-motion') || html.classList.contains('is-editing');
   }
 
   var HOLD_MS = 420, GAME_MS = 3000, IDLE_MS = 2000, SLOP = 10, FLICK = 0.55; // px/ms
