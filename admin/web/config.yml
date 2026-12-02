@@ -831,6 +831,30 @@ collections:
         label: Meta description
         widget: text
         i18n: true
+      - name: meta_title_home
+        label: Meta title home
+        widget: string
+        i18n: true
+      - name: meta_desc_quienes_somos
+        label: Meta desc quienes somos
+        widget: text
+        i18n: true
+      - name: meta_desc_espectaculo
+        label: Meta desc espectaculo
+        widget: text
+        i18n: true
+      - name: meta_desc_musica
+        label: Meta desc musica
+        widget: text
+        i18n: true
+      - name: meta_desc_tienda
+        label: Meta desc tienda
+        widget: text
+        i18n: true
+      - name: meta_desc_contacto
+        label: Meta desc contacto
+        widget: text
+        i18n: true
       - name: photo_credit_line
         label: Photo credit line
         widget: text

@@ -259,7 +259,11 @@ def build(langs, text, site):
                 slug=slug, pages=PAGES, nav=NAV, icons=icons, asset_v=asset_v, gigs=gigs, past_gigs=past_gigs, past_years=past_years, presskit=root + presskit, rider=(root + rider) if rider else None, workshop=(root + workshop) if workshop else None, pdfs={k: [(l, root + f) for l, f in v] for k, v in pdf_files.items()},
                 page_title=(t(title_key) if title_key else None),
                 blob=blob_parts(lang) if slug == "blob" else None,
-                page_desc=blob_parts(lang)["desc"] if slug == "blob" else None,
+                # own Google description per page (general → meta_desc_<slug>); falls back to meta_description
+                page_desc=blob_parts(lang)["desc"] if slug == "blob" else (
+                    t(f"meta_desc_{slug.replace('-', '_')}") if f"meta_desc_{slug.replace('-', '_')}" in text else None),
+                # home page <title>: the full "Las Marikarmen · …" line (general → meta_title_home)
+                home_title=(t("meta_title_home") if slug == "index" and "meta_title_home" in text else None),
                 canonical=f"{site['site_url'].rstrip('/')}/{sub}{'' if slug == 'index' else slug + '/'}",
                 json_ld=(json_ld(site, t, lang, abs_url, gigs) if slug == "index" else None),
             )
