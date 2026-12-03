@@ -129,6 +129,24 @@
       ]
     },
     {
+      "date": "2024-06-27",
+      "city": "Lärz",
+      "venue": "Cloud Cuckoo",
+      "event": "Fusion Festival 2024",
+      "posters": [
+        "/assets/img/posters/2024-06-27-fusion-festival.png"
+      ]
+    },
+    {
+      "date": "2024-06-08",
+      "city": "Errenteria",
+      "venue": "Lekuona Fabrika",
+      "event": "Eztena 2024 · Arte Eszenikoen Jaialdia",
+      "posters": [
+        "/assets/img/posters/2024-06-08-lekuona-fabrika.jpg"
+      ]
+    },
+    {
       "date": "2024-04-20",
       "city": "Madrid",
       "venue": "El Sótano Club",
