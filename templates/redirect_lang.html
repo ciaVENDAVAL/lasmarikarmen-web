@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{ fallback_lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Las Marikarmen</title>
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">
+{% endif %}
+{% for l, u in alternates %}<link rel="alternate" hreflang="{{ l }}" href="{{ u }}">
+{% endfor %}
+<script>
+/* Short address → the visitor's language: the language chosen on the site (lm-lang), then the browser's list
+   in order; first one that exists wins. {{ note }} */
+(function(){var C={{ choices|tojson }},O={{ order|tojson }},F={{ fallback|tojson }},S={{ site_langs|tojson }},D={{ default|tojson }},P={{ page|tojson }},u=null,p=[];
+try{var k=localStorage.getItem('lm-lang');if(k)p.push(k)}catch(e){}
+(navigator.languages||[navigator.language||'']).forEach(function(x){p.push(String(x).slice(0,2).toLowerCase())});
+for(var i=0;i<p.length&&!u;i++)if(C[p[i]])u=C[p[i]];
+if(!u&&P){var l=O.length==1?O[0]:(p.filter(function(x){return S.indexOf(x)>-1})[0]||D);u=(l==D?'/':'/'+l+'/')+P}
+u=u||F;location.replace(u.indexOf('#')<0?u+location.hash:u);})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ fallback }}"></noscript>
+</head>
+<body><p><a href="{{ fallback }}">Las Marikarmen →</a></p></body>
+</html>

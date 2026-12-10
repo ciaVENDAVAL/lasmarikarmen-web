@@ -52,6 +52,43 @@ REDIRECTS = {"letras": ("musica", "#letras"), "talleres": ("espectaculo", "#tall
 ALL_LANGS = ["es", "en", "ca", "gl", "eu", "pt", "fr", "it", "de", "ja"]
 SOURCE = "es"
 
+# Short addresses: lasmarikarmen.com/presskit, /rider, /dossier-taller → the newest PDF in the visitor's language
+# (language picked on the site, then the browser's list in order; castellano if none exists).
+PDF_SHORTCUTS = {"presskit": "presskit", "press-kit": "presskit", "dossier": "presskit", "rider": "rider",
+                 "dossier-taller": "workshop", "workshop-pdf": "workshop"}
+# Page names in each language → the right page/section, in the visitor's language when the word belongs to it
+# (/workshops, /tallers, /ateliers… → Espectáculo #talleres). Words that already are pages (musica, letras…) are skipped.
+SECTIONS = {"show": ("espectaculo", ""), "workshops": ("espectaculo", "#talleres"), "gigs": ("espectaculo", "#conciertos"),
+            "music": ("musica", ""), "lyrics": ("musica", "#letras"), "shop": ("tienda", ""), "contact": ("contacto", ""),
+            "about": ("quienes-somos", ""), "press": ("quienes-somos", "#prensa")}
+ALIASES = {
+    "es": {"show": ["concierto", "espectaculos"], "workshops": ["taller"], "gigs": ["agenda", "calendario", "fechas", "bolos"],
+           "about": ["nosotras", "bio"], "contact": ["contratacion"]},
+    "en": {"show": ["concert", "show"], "workshops": ["workshops", "workshop"], "gigs": ["gigs", "concerts", "calendar", "dates", "tour"],
+           "music": ["music"], "lyrics": ["lyrics"], "shop": ["shop", "merch", "store"], "contact": ["contact", "booking"],
+           "about": ["about", "about-us"], "press": ["press"]},
+    "ca": {"show": ["concert", "espectacle"], "workshops": ["tallers", "taller"], "gigs": ["concerts", "agenda", "calendari", "dates"],
+           "lyrics": ["lletres"], "shop": ["botiga"], "contact": ["contacte", "contractacio"], "about": ["qui-som", "nosaltres"],
+           "press": ["premsa"]},
+    "gl": {"show": ["concerto", "espectaculo"], "workshops": ["obradoiros", "obradoiro"], "gigs": ["concertos", "axenda"],
+           "shop": ["tenda"], "about": ["quen-somos"]},
+    "eu": {"show": ["kontzertua", "ikuskizuna"], "workshops": ["tailerrak", "tailerra"], "gigs": ["kontzertuak", "agenda"],
+           "music": ["musika"], "lyrics": ["letrak", "hitzak"], "shop": ["denda"], "contact": ["kontaktua"],
+           "about": ["nor-gara"], "press": ["prentsa"]},
+    "pt": {"show": ["concerto", "espetaculo"], "workshops": ["oficinas", "oficina", "workshops"], "gigs": ["concertos", "agenda"],
+           "shop": ["loja"], "contact": ["contato"], "about": ["quem-somos"], "press": ["imprensa"]},
+    "fr": {"show": ["concert", "spectacle"], "workshops": ["ateliers", "atelier"], "gigs": ["concerts", "agenda", "dates"],
+           "music": ["musique"], "lyrics": ["paroles"], "shop": ["boutique"], "contact": ["contact"],
+           "about": ["a-propos", "qui-sommes-nous"], "press": ["presse"]},
+    "it": {"show": ["concerto", "spettacolo"], "workshops": ["laboratori", "laboratorio", "workshop"],
+           "gigs": ["concerti", "date", "calendario"], "lyrics": ["testi"], "shop": ["negozio"], "contact": ["contatti"],
+           "about": ["chi-siamo"], "press": ["stampa"]},
+    "de": {"show": ["konzert", "show"], "workshops": ["workshops", "workshop"], "gigs": ["konzerte", "termine", "tour"],
+           "music": ["musik"], "lyrics": ["songtexte"], "shop": ["shop"], "contact": ["kontakt", "buchung"],
+           "about": ["ueber-uns", "uber-uns"], "press": ["presse"]},
+}
+
+
 
 import json
 
@@ -289,8 +326,61 @@ def build(langs, text, site):
             redirect(f"{old}/index.html", new, anchor)
         if lang != SOURCE and missing:
             print(f"  {lang}: {len(missing)} texts shown in castellano (missing translation)")
+    write_shortcuts(env, site, langs, default)
     write_sitemap(site, langs, default, today)
     print(f"Built {len(langs)} language(s) × {len(PAGES)} pages → {OUT.relative_to(ROOT)}/")
+
+
+def write_shortcuts(env, site, langs, default):
+    """Short addresses at the site root (see PDF_SHORTCUTS / ALIASES at the top). Written as <name>.html and
+    <name>/index.html, like the other bridge pages, so /name and /name/ both work on GitHub Pages."""
+    base = site["site_url"].rstrip("/")
+    taken = {"index", "assets", "admin", "letras", "blob", *langs, *(s for s, *_ in PAGES), *REDIRECTS}
+    def page(lang, slug, anchor):
+        return f"{base}/{'' if lang == default else lang + '/'}{slug}/{anchor}"
+    def write(name, **ctx):
+        ctx = {**dict(canonical=None, alternates=[], site_langs=langs, default=default, page=None, note=""), **ctx}
+        ctx.setdefault("fallback_lang", default)
+        html = env.get_template("redirect_lang.html").render(**ctx)
+        for path in (OUT / f"{name}.html", OUT / name / "index.html"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(html, encoding="utf-8")
+    # PDFs: every language that has the file; castellano if the visitor's languages have none.
+    # Also /<lang>/presskit → that language's PDF directly (castellano if missing).
+    for name, kind in PDF_SHORTCUTS.items():
+        files = {l: f"{base}/{f.lstrip('/')}" for l, f in (site.get(kind) or {}).items()
+                 if l in langs and (ROOT / f.lstrip("/")).exists()}
+        if not files:
+            continue
+        order = [l for l in langs if l in files]
+        fb = files.get(SOURCE) or files[order[0]]
+        write(name, choices=files, order=order, fallback=fb, note=f"No language found: {SOURCE}.")
+        for l in langs:
+            f = files.get(l) or fb
+            (OUT / l / name).mkdir(parents=True, exist_ok=True)
+            write_one = env.get_template("redirect.html").render(lang=l, target=f, preview=Markup(""))
+            (OUT / l / f"{name}.html").write_text(write_one, encoding="utf-8")
+            (OUT / l / name / "index.html").write_text(write_one, encoding="utf-8")
+    # page names: word → {language: (slug, anchor)}
+    words = {}
+    for lang, groups in ALIASES.items():
+        if lang not in langs:
+            continue
+        for section, ws in groups.items():
+            for w in ws:
+                if w not in taken:
+                    words.setdefault(w, {})[lang] = SECTIONS[section]
+    for w, by_lang in words.items():
+        order = list(by_lang)
+        slug, anchor = by_lang[order[0]]
+        choices = {l: page(l, *by_lang[l]) for l in order}
+        if len(order) == 1:          # word of one language only: that language's page, for everyone
+            write(w, choices=choices, order=order, fallback=choices[order[0]], canonical=choices[order[0]],
+                  fallback_lang=order[0], page=f"{slug}/{anchor}")
+        else:                        # shared word (concert, agenda…): visitor's language, else castellano
+            write(w, choices=choices, order=order, fallback=page(default, slug, anchor), page=f"{slug}/{anchor}",
+                  alternates=[(l, u) for l, u in choices.items()])
+    print(f"  short addresses: {len(PDF_SHORTCUTS)} PDF links, {len(words)} page names")
 
 
 def write_sitemap(site, langs, default, today):
