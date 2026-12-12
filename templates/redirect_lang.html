@@ -10,12 +10,19 @@
 {% endfor %}
 <script>
 /* Short address → the visitor's language: the language chosen on the site (lm-lang), then the browser's list
-   in order; first one that exists wins. {{ note }} */
+   in order; first one that exists wins. None of them: castellano if the browser's country or time zone is a
+   Spanish-speaking one, otherwise English. {{ note }} */
 (function(){var C={{ choices|tojson }},O={{ order|tojson }},F={{ fallback|tojson }},S={{ site_langs|tojson }},D={{ default|tojson }},P={{ page|tojson }},u=null,p=[];
 try{var k=localStorage.getItem('lm-lang');if(k)p.push(k)}catch(e){}
 (navigator.languages||[navigator.language||'']).forEach(function(x){p.push(String(x).slice(0,2).toLowerCase())});
 for(var i=0;i<p.length&&!u;i++)if(C[p[i]])u=C[p[i]];
-if(!u&&P){var l=O.length==1?O[0]:(p.filter(function(x){return S.indexOf(x)>-1})[0]||D);u=(l==D?'/':'/'+l+'/')+P}
+var R=/^(es|mx|gt|sv|hn|ni|cr|pa|cu|do|pr|co|ve|pe|ec|bo|cl|py|uy|ar|gq)$/,h=false,z='';
+(navigator.languages||[navigator.language||'']).forEach(function(x){var m=String(x).toLowerCase().split(/[-_]/);if(m[1]&&R.test(m[1]))h=true});
+try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(/^(Europe\/Madrid|Atlantic\/Canary|Africa\/(Ceuta|Malabo)|Pacific\/(Easter|Galapagos)|America\/(Argentina\/|Buenos_Aires|Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana|Guatemala|El_Salvador|Tegucigalpa|Managua|Costa_Rica|Panama|Havana|Santo_Domingo|Puerto_Rico|Bogota|Caracas|Lima|Guayaquil|La_Paz|Santiago|Punta_Arenas|Asuncion|Montevideo))/.test(z))h=true;
+var G=h||S.indexOf('en')<0?'es':'en';
+if(!u&&!P)u=C[G];
+if(!u&&P){var l=O.length==1?O[0]:(p.filter(function(x){return S.indexOf(x)>-1})[0]||G);u=(l==D?'/':'/'+l+'/')+P}
 u=u||F;location.replace(u.indexOf('#')<0?u+location.hash:u);})();
 </script>
 <noscript><meta http-equiv="refresh" content="0; url={{ fallback }}"></noscript>

@@ -53,7 +53,8 @@ ALL_LANGS = ["es", "en", "ca", "gl", "eu", "pt", "fr", "it", "de", "ja"]
 SOURCE = "es"
 
 # Short addresses: lasmarikarmen.com/presskit, /rider, /dossier-taller → the newest PDF in the visitor's language
-# (language picked on the site, then the browser's list in order; castellano if none exists).
+# (language picked on the site, then the browser's list in order; if none exists: castellano for a Spanish-speaking
+# country or time zone, English for everyone else).
 PDF_SHORTCUTS = {"presskit": "presskit", "press-kit": "presskit", "dossier": "presskit", "rider": "rider",
                  "dossier-taller": "workshop", "workshop-pdf": "workshop"}
 # Page names in each language → the right page/section, in the visitor's language when the word belongs to it
@@ -354,7 +355,7 @@ def write_shortcuts(env, site, langs, default):
             continue
         order = [l for l in langs if l in files]
         fb = files.get(SOURCE) or files[order[0]]
-        write(name, choices=files, order=order, fallback=fb, note=f"No language found: {SOURCE}.")
+        write(name, choices=files, order=order, fallback=fb, note="")
         for l in langs:
             f = files.get(l) or fb
             (OUT / l / name).mkdir(parents=True, exist_ok=True)
